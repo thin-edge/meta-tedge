@@ -3,11 +3,11 @@ header:
 overrides:
   repos:
     poky:
-      commit: 86a777b24f93803dcac8950c03c55da602186af8
+      commit: 1397cd85032d1582fa4f2512a3f378d71ca39291
     meta-raspberrypi:
       commit: 018d44467c4f09eb63f8ea5e86e85d755250cf89
     meta-openembedded:
-      commit: 2db6aece32c7f8ebf6015b468e1b4e21de072e3b
+      commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
     meta-security:
       commit: b13f1705d723650de61277670c8a76aadea4cfdd
     meta-rauc:
@@ -15,7 +15,7 @@ overrides:
     meta-rauc-community:
       commit: 935ea34c32fcdc70b5f48a7f6a6a32b1af65081d
     meta-lts-mixins-rust:
-      commit: eedcdc7486ff15c3510c2ceff68c87d9db141312
+      commit: aab2170013dc2e82444cc3acccba73574885b86c
     meta-lts-mixins-go:
       commit: 9d6bbf30ae47275db2adc427d08bb3bd6cd14fe5
     meta-virtualization:
