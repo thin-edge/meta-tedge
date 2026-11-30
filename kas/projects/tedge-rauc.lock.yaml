@@ -17,6 +17,6 @@ overrides:
     meta-lts-mixins-go:
       commit: 9d6bbf30ae47275db2adc427d08bb3bd6cd14fe5
     meta-virtualization:
-      commit: e0b994c8457be2b32acf7b904fcc5408156de57a
+      commit: aba8c0f4e1a7251e80aabeac261cc5825de9a760
     meta-clang:
       commit: cc29beb210ab94eacc53bbd67e287e4e33ede342

@@ -9,7 +9,7 @@ overrides:
     meta-openembedded:
       commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
     meta-mender:
-      commit: e7aa66bc16373e3f300ccaccbebbd3451f6890b3
+      commit: 5dc3c20b165c7b0a54405556f9a2bf1c8388eb63
     meta-mender-community:
       commit: 57f10880a166ccca9b49fa451983f44e72a39561
     meta-lts-mixins-rust:
@@ -19,6 +19,6 @@ overrides:
     meta-lts-mixins-u-boot:
       commit: a44882db02a0ed0f149371831bfbe067665eb42b
     meta-virtualization:
-      commit: e0b994c8457be2b32acf7b904fcc5408156de57a
+      commit: aba8c0f4e1a7251e80aabeac261cc5825de9a760
     meta-clang:
       commit: cc29beb210ab94eacc53bbd67e287e4e33ede342
