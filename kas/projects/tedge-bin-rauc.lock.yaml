@@ -7,9 +7,9 @@ overrides:
     meta-yocto:
       commit: e941c69844c28fc40c4f149251f7281207525abe
     openembedded-core:
-      commit: 16a03ed6c2db2fa1d7edac4f288a74958a00eb9f
+      commit: 1dc4b90903b014a610c753ce0cc65b343a17796b
     meta-raspberrypi:
-      commit: 919588393f41b48cb6c5d832aa35e58a19b6762d
+      commit: 39feb5cd54a513e7864fe4e096bbdb4073e78b05
     meta-openembedded:
       commit: c0fcd7cca3760ef24e087ac4a31b8f357cb204da
     meta-rauc:
@@ -17,4 +17,4 @@ overrides:
     meta-rauc-community:
       commit: f863fe6cb0be9df1ba6baaeb8ed0772e2c03efdb
     meta-virtualization:
-      commit: f27e2594ab43f4e596eb8e287e7e446ef4064810
+      commit: 0378ae12622bb478c354d0a0bc428394ec77ca9d
