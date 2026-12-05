@@ -9,4 +9,4 @@ overrides:
     openembedded-core:
       commit: 1dc4b90903b014a610c753ce0cc65b343a17796b
     meta-openembedded:
-      commit: c0fcd7cca3760ef24e087ac4a31b8f357cb204da
+      commit: e720cf76b3437f106682805e21e9dfcd0558d6ea

@@ -9,10 +9,10 @@ overrides:
     openembedded-core:
       commit: 1dc4b90903b014a610c753ce0cc65b343a17796b
     meta-openembedded:
-      commit: c0fcd7cca3760ef24e087ac4a31b8f357cb204da
+      commit: e720cf76b3437f106682805e21e9dfcd0558d6ea
     meta-mender:
-      commit: e87419ba69832c6ece28f3475de38dfffcd6146b
+      commit: d84a1ea9d08f7cd0f9e49c3178939153a6983ace
     meta-virtualization:
-      commit: 0378ae12622bb478c354d0a0bc428394ec77ca9d
+      commit: 964b5c0f2bc99659767faa0a2f5d002c2da4ed13
     meta-clang:
       commit: ef0d22f21910a0c30c967eeb17d8f209806e2d81
