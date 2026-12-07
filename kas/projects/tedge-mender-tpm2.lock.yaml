@@ -11,14 +11,14 @@ overrides:
     meta-raspberrypi:
       commit: 39feb5cd54a513e7864fe4e096bbdb4073e78b05
     meta-openembedded:
-      commit: c0fcd7cca3760ef24e087ac4a31b8f357cb204da
+      commit: e720cf76b3437f106682805e21e9dfcd0558d6ea
     meta-security:
-      commit: 2703974d5e2d61b221dffa302c2e059a522adbf3
+      commit: 3b3a25cf5d2dc252815b182daa0dbd6c9fb65d91
     meta-mender:
-      commit: e87419ba69832c6ece28f3475de38dfffcd6146b
+      commit: f79f982c37f38a1b19e0d1680e42d93ab01da2a6
     meta-mender-community:
       commit: ebad311b35c45b420e354a24c9ce5e1ee709a25e
     meta-virtualization:
-      commit: 0378ae12622bb478c354d0a0bc428394ec77ca9d
+      commit: 964b5c0f2bc99659767faa0a2f5d002c2da4ed13
     meta-clang:
       commit: ef0d22f21910a0c30c967eeb17d8f209806e2d81
