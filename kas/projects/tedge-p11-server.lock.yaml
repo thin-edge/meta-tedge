@@ -3,7 +3,7 @@ header:
 overrides:
   repos:
     poky:
-      commit: 1397cd85032d1582fa4f2512a3f378d71ca39291
+      commit: 0096c7084e2bcfb9f136e827a7fe94920744ac6a
     meta-openembedded:
       commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
     meta-lts-mixins-rust:
