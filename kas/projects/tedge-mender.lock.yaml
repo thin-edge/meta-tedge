@@ -7,7 +7,7 @@ overrides:
     meta-raspberrypi:
       commit: 018d44467c4f09eb63f8ea5e86e85d755250cf89
     meta-openembedded:
-      commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
+      commit: 4cfdccb464215941c86909ed2539908d6e264adb
     meta-mender:
       commit: bb214271e1ae1fb6d35ff169f7833306ad3e3c86
     meta-mender-community:
