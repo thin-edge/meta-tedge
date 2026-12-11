@@ -7,9 +7,9 @@ overrides:
     meta-raspberrypi:
       commit: 018d44467c4f09eb63f8ea5e86e85d755250cf89
     meta-openembedded:
-      commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
+      commit: 4cfdccb464215941c86909ed2539908d6e264adb
     meta-rugix:
-      commit: 9987a66a084ebc1ef5d17f7a18bc95afaf6be2a7
+      commit: 3313ba7d4e434cd50678ce70aba4bd669556fd1e
     meta-lts-mixins-rust:
       commit: aab2170013dc2e82444cc3acccba73574885b86c
     meta-lts-mixins-go:

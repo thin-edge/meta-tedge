@@ -5,7 +5,7 @@ overrides:
     poky:
       commit: 0096c7084e2bcfb9f136e827a7fe94920744ac6a
     meta-openembedded:
-      commit: 96c2c78e13ff1b954715ff3c6d26bddd50a02509
+      commit: 4cfdccb464215941c86909ed2539908d6e264adb
     meta-mender:
       commit: bb214271e1ae1fb6d35ff169f7833306ad3e3c86
     meta-lts-mixins-rust:
