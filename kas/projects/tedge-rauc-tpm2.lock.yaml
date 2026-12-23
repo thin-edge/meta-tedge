@@ -17,7 +17,7 @@ overrides:
     meta-rauc:
       commit: 38da0e5866a953e664001ba90b5edad68d68cd5d
     meta-rauc-community:
-      commit: ab13ee6177919fd41469fea71acee04be322dfca
+      commit: 013087594f923255b56f9d5e797853defb5b1758
     meta-virtualization:
       commit: 1ee467f53b170aa6a86283942c31885af15c3bb6
     meta-clang:

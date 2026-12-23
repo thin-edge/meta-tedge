@@ -71,7 +71,6 @@ repos:
 
   meta-rauc-community:
     url: "https://github.com/rauc/meta-rauc-community"
-    branch: master
     layers:
       meta-rauc-raspberrypi:
 
