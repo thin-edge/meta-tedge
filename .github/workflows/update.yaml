@@ -13,8 +13,11 @@ jobs:
     env:
       PR_BRANCH: updater-${{github.ref_name}}
       TARGET_BRANCH: ${{github.ref_name}}
+      BOT_EMAIL: info@thin-edge.io
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       # Only install tooling if not running on a self-hosted runner as the tools are already pre-installed
       - uses: taiki-e/install-action@just
@@ -25,6 +28,48 @@ jobs:
           python-version: '3.11'
       - run: pip3 install kas
         if: ${{ !startsWith(runner.name, 'tedge') }}
+
+      # Start from the target branch plus any commits which other people have pushed to the
+      # existing updater PR, so that the updates are applied on top of them. The previous commit
+      # from the updater itself is dropped, as it is generated again.
+      - name: Keep manual commits from the existing PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh repo set-default "$GITHUB_REPOSITORY"
+          git config --global user.email "$BOT_EMAIL"
+          git config --global user.name "Versioneer"
+
+          # Find an existing open updater PR (if any), ignoring forks using the same branch name
+          EXISTING_PR=$(gh pr list --head "$PR_BRANCH" --base "$TARGET_BRANCH" --state open --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')
+          echo "EXISTING_PR=$EXISTING_PR" >> "$GITHUB_ENV"
+
+          BASE_SHA=$(git rev-parse HEAD)
+          PR_SHA=""
+          if git fetch origin "+refs/heads/$PR_BRANCH:refs/remotes/origin/$PR_BRANCH"; then
+            PR_SHA=$(git rev-parse "refs/remotes/origin/$PR_BRANCH")
+          fi
+          echo "PR_SHA=$PR_SHA" >> "$GITHUB_ENV"
+          git checkout -B "$PR_BRANCH"
+
+          if [ -z "$EXISTING_PR" ] || [ -z "$PR_SHA" ]; then
+            echo "No existing PR"
+            exit 0
+          fi
+
+          # Commits which are already in the target branch are skipped
+          git log --reverse --no-merges --cherry-pick --right-only --format='%H %ae' "$BASE_SHA...$PR_SHA" > "$RUNNER_TEMP/commits"
+          while read -r SHA AUTHOR_EMAIL; do
+            if [ "$AUTHOR_EMAIL" = "$BOT_EMAIL" ]; then
+              continue
+            fi
+            echo "Keeping commit: $(git log -1 --format='%h %s (%an)' "$SHA")"
+            # Prefer the manual change on conflicts, e.g. in lock files which are updated afterwards anyway
+            if ! git cherry-pick --empty=drop -X theirs "$SHA"; then
+              echo "::error title=Could not keep manual commit::Commit $SHA could not be applied on top of $TARGET_BRANCH. PR #$EXISTING_PR was not changed, please rebase $PR_BRANCH manually."
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/commits"
 
       - name: Update lock files
         env:
@@ -42,13 +87,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -ex
-          gh repo set-default ${{github.repository}}
-          git add -A . ||:
+          git add -A .
+          if ! git diff --cached --quiet; then
+            git commit -m "Update $TARGET_BRANCH branch"
+          fi
 
-          # Find an existing open updater PR (if any)
-          EXISTING_PR=$(gh pr list --head "$PR_BRANCH" --base "$TARGET_BRANCH" --state open --json number --jq '.[0].number // empty')
-
-          if git diff --quiet && git diff --cached --quiet; then
+          if git diff --quiet "origin/$TARGET_BRANCH" HEAD; then
             echo "No changes detected"
             if [ -n "$EXISTING_PR" ]; then
               echo "Closing stale PR #$EXISTING_PR as the target branch is already up to date"
@@ -57,20 +101,13 @@ jobs:
             exit 0
           fi
 
-          echo "Changes detected"
-          git status
-          git config --global user.email "info@thin-edge.io"
-          git config --global user.name "Versioneer"
-          git checkout -b "$PR_BRANCH"
-          git commit -m "Update $TARGET_BRANCH branch"
-
-          # The commit is generated from the latest target branch, so it already contains
-          # all pending updates. Only push if the content differs from the existing PR branch
-          # to avoid needless force-pushes (and CI runs) when nothing new is available.
-          if git fetch origin "$PR_BRANCH" 2>/dev/null && git diff --quiet FETCH_HEAD HEAD; then
+          # Only push if the content differs from the existing PR branch to avoid needless
+          # force-pushes (and CI runs) when nothing new is available.
+          if [ -n "$PR_SHA" ] && git diff --quiet "$PR_SHA" HEAD; then
             echo "Existing branch $PR_BRANCH is already up to date. Nothing to push"
           else
-            git push --force origin "$PR_BRANCH"
+            # Fail rather than overwrite commits which were pushed whilst this job was running
+            git push --force-with-lease="refs/heads/$PR_BRANCH:$PR_SHA" origin "HEAD:refs/heads/$PR_BRANCH"
           fi
 
           if [ -n "$EXISTING_PR" ]; then
