@@ -45,6 +45,9 @@ local_conf_header:
     IMAGE_BUILDINFO_VARS:append = " MACHINE_FEATURES DISTRO_FEATURES COMMON_FEATURES IMAGE_FEATURES"
     IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
     IMAGE_BUILDINFO_VARS:append = " DEVICE_MODEL"
+    # DATETIME changes on every parse, so it must not be part of the task hashes, otherwise
+    # bitbake fails with "the basehash value changed"
+    buildinfo_target[vardepsexclude] += "DATETIME"
 
     # Don't enable service by default as they will need to be bootstrapped first, though
     # this may change in the future. But bootstrapping works anyway if the services are already enabled
