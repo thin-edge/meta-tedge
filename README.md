@@ -22,6 +22,8 @@ The repository follows the release-named branch strategy. Only LTS releases are 
 
 This project welcomes contributions and suggestions. If you would like to contribute to `meta-tedge`, please read our guide on how to best get started [contributing code or documentation](https://github.com/thin-edge/thin-edge.io/blob/main/CONTRIBUTING.md).
 
+Pull requests are only built on the CI runners after a maintainer has reviewed the changes and posted a `/test` comment on the pull request. The result is reported as the `build` commit status. Comment `/test` again after pushing new commits.
+
 ## License
 
 Distributed under the Apache 2.0 License. See [LICENSE](LICENSE.txt) for more information.
