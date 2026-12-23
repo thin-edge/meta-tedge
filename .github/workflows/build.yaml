@@ -1,13 +1,22 @@
 name: build
+run-name: "${{ inputs.pr_number && format('build PR #{0}', inputs.pr_number) || '' }}"
 
 on:
   push:
     branches:
       - scarthgap
       - wrynose
+  # Pull requests are built when a maintainer comments /test on them (see test-slash-command.yaml)
   workflow_dispatch:
-  pull_request:
-    types: [ labeled ]
+    inputs:
+      pr_number:
+        description: "Pull request number (set by the /test command)"
+        required: false
+        default: ""
+      pr_sha:
+        description: "Pull request commit to build (set by the /test command)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -20,17 +29,26 @@ jobs:
   approve:
     name: Approve
     environment:
-      name: ${{ github.event_name == 'pull_request' && 'test-pr' || 'test-branch'  }}
+      name: ${{ (inputs.pr_number || inputs.pr_sha) && 'test-pr' || 'test-branch'  }}
     runs-on: ubuntu-latest
+    permissions:
+      statuses: write
     steps:
+      # Runs started via /test are not linked to the pull request, so report the result as a commit status
+      - name: Set pending commit status
+        if: ${{ inputs.pr_sha }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ inputs.pr_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api --silent -X POST "repos/$GITHUB_REPOSITORY/statuses/$PR_SHA" \
+            -f state=pending -f context=build -f description="Build in progress" -f target_url="$RUN_URL"
       - name: Wait for approval
         run: echo "Approved"
 
   build:
     name: Build ${{ matrix.project }} ${{ matrix.machine }}
-    if: |
-      github.event_name != 'pull_request' || 
-      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci'))
     needs: [approve]
     runs-on:
       - self-hosted
@@ -80,7 +98,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.pr_sha || github.sha }}
           fetch-depth: 0
+          persist-credentials: false
 
       # Only install tooling if not running on a self-hosted runner as the tools are already pre-installed
       - uses: taiki-e/install-action@just
@@ -93,13 +113,12 @@ jobs:
         if: ${{ !startsWith(runner.name, 'tedge') }}
 
       # Sign RAUC bundles with the thin-edge.io release signer. Pull requests
-      # (including forks, which have no access to secrets) fall back to the
-      # public development keys.
+      # use the public development keys, and must never get access to the signing key.
       - name: Configure RAUC signing
         if: ${{ matrix.update_ext == 'raucb' }}
         env:
-          IS_RELEASE_SIGNING: ${{ github.event_name != 'pull_request' }}
-          RAUC_SIGNING_KEY: ${{ secrets.RAUC_SIGNING_KEY }}
+          IS_RELEASE_SIGNING: ${{ !(inputs.pr_number || inputs.pr_sha) }}
+          RAUC_SIGNING_KEY: ${{ !(inputs.pr_number || inputs.pr_sha) && secrets.RAUC_SIGNING_KEY || '' }}
           RAUC_SIGNING_CERT: ${{ vars.RAUC_SIGNING_CERT }}
           RAUC_INTERMEDIATE: ${{ vars.RAUC_INTERMEDIATE }}
           RAUC_KEYRING: ${{ vars.RAUC_KEYRING }}
@@ -151,3 +170,26 @@ jobs:
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.${{ matrix.manifest_ext }}
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.spdx.tar.zst
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.cve.json
+
+  report:
+    name: Report result
+    if: ${{ always() && inputs.pr_sha }}
+    needs: [approve, build]
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Set commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ inputs.pr_sha }}
+          RESULT: ${{ needs.build.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$RESULT" in
+            success) STATE=success ;;
+            failure) STATE=failure ;;
+            *) STATE=error ;;
+          esac
+          gh api --silent -X POST "repos/$GITHUB_REPOSITORY/statuses/$PR_SHA" \
+            -f state="$STATE" -f context=build -f description="Build result: $RESULT" -f target_url="$RUN_URL"
