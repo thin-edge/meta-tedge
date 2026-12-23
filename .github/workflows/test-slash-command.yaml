@@ -1,0 +1,62 @@
+name: Test (Slash Command)
+
+# Build a pull request when a maintainer (write permission or higher) comments "/test" on it.
+#
+# issue_comment workflows always run from the default branch, so this workflow never runs any
+# code from the pull request. It only starts the build workflow of the pull request's target
+# branch for the commit which was the head of the pull request when the comment was posted.
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Dispatch /test command
+    if: github.event.issue.pull_request && github.event.issue.state == 'open' && startsWith(github.event.comment.body, '/test')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write        # start the build workflow
+      contents: read
+      pull-requests: write  # react to the comment
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+      COMMENT_ID: ${{ github.event.comment.id }}
+      COMMENT_USER: ${{ github.event.comment.user.login }}
+      PR_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Start build
+        run: |
+          react() {
+            gh api --silent -X POST "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content="$1"
+          }
+
+          # Ignore other words with the same prefix, e.g. /testing
+          if ! [[ "$COMMENT_BODY" =~ ^/test([[:space:]]|$) ]]; then
+            echo "Not a /test command"
+            exit 0
+          fi
+
+          # The legacy permission field maps maintain to write, and triage to read
+          PERMISSION=$(gh api "repos/$GH_REPO/collaborators/$COMMENT_USER/permission" --jq .permission)
+          case "$PERMISSION" in
+            admin|write) ;;
+            *)
+              echo "::error::$COMMENT_USER is not allowed to use /test (permission=$PERMISSION)"
+              react "-1"
+              exit 1
+              ;;
+          esac
+
+          trap 'react confused' ERR
+          set -E
+          PR=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER")
+          BASE_REF=$(jq -r .base.ref <<< "$PR")
+          HEAD_SHA=$(jq -r .head.sha <<< "$PR")
+
+          echo "Building PR #$PR_NUMBER ($HEAD_SHA) using the build workflow from $BASE_REF"
+          gh workflow run build.yaml --ref "$BASE_REF" -f pr_number="$PR_NUMBER" -f pr_sha="$HEAD_SHA"
+          react rocket
