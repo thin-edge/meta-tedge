@@ -5,7 +5,7 @@ overrides:
     poky:
       commit: 682da15addebe9292c26e9d0f3877fd2712fa7b5
     meta-raspberrypi:
-      commit: 018d44467c4f09eb63f8ea5e86e85d755250cf89
+      commit: c6ceb2c277d124942ed918c3d1ce3e3667294e22
     meta-openembedded:
       commit: 4cfdccb464215941c86909ed2539908d6e264adb
     meta-rugix:
