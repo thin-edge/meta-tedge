@@ -7,9 +7,9 @@ overrides:
     meta-yocto:
       commit: e941c69844c28fc40c4f149251f7281207525abe
     openembedded-core:
-      commit: 005751ae88bc419529d88956863050e51c0d4336
+      commit: 85c7220a16f59fa95e741509a02da084691b2e51
     meta-openembedded:
-      commit: e720cf76b3437f106682805e21e9dfcd0558d6ea
+      commit: bb4179b4cd0fb7ad7774db3c3cf3e1faac2ce915
     meta-mender:
       commit: d26bb90ce024edf56edddff3a8283e7918b327e9
     meta-virtualization:
