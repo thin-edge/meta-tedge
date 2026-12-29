@@ -208,9 +208,20 @@ jobs:
         env:
           TINY_EDGE_C8Y_URL: ${{ inputs.c8y_url }}
 
-      - name: Show sizes
-        if: ${{ always() }}
-        run: ls -l "$IMAGES" || true
+      # The flash layout: 128 KiB, 1 MiB, and the rest of 128 MiB
+      - name: Check the files and their sizes
+        run: |
+          cd "$IMAGES"
+          ls -l
+          check() {
+            size=$(stat -Lc %s "$1") || { echo "::error::$1 is missing"; exit 1; }
+            echo "$1: $size of $2 bytes"
+            [ "$size" -le "$2" ] || { echo "::error::$1 is too large"; exit 1; }
+          }
+          check idbloader.img 131072
+          check u-boot.img 1048576
+          check tiny-edge-image-ab-luckfox-pico-plus-ab.rootfs.ubiab 133038080
+          check tiny-edge-bundle-ab-luckfox-pico-plus-ab.raucb 50331648
 
       - name: Upload
         uses: actions/upload-artifact@v7
