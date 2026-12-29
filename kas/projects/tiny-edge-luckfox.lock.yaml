@@ -17,4 +17,4 @@ overrides:
     meta-rauc:
       commit: 38da0e5866a953e664001ba90b5edad68d68cd5d
     tiny-edge:
-      commit: aecaebda2565e2fb4c534dd73d88e198ab7e0507
+      commit: 65f6235956ed6b9fe68fcee1d0463ef78db97c82
