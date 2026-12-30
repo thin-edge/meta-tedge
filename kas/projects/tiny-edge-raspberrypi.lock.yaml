@@ -17,4 +17,4 @@ overrides:
     meta-rauc-community:
       commit: 013087594f923255b56f9d5e797853defb5b1758
     tiny-edge:
-      commit: 5a80cac62bb305e51c0d9a94f2f18c558efd20c5
+      commit: 20cdeb151470b0fb7eeaed6b6e8bfb1ba797e331
