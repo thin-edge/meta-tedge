@@ -17,6 +17,13 @@ on:
         description: "Pull request commit to build (set by the /test command)"
         required: false
         default: ""
+      project:
+        description: "What to build"
+        type: choice
+        options:
+          - all
+          - tiny-edge-raspberrypi
+        default: all
 
 permissions:
   contents: read
@@ -50,6 +57,7 @@ jobs:
   build:
     name: Build ${{ matrix.project }} ${{ matrix.machine }}
     needs: [approve]
+    if: ${{ inputs.project != 'tiny-edge-raspberrypi' }}
     runs-on:
       - self-hosted
       - Linux
@@ -170,6 +178,60 @@ jobs:
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.${{ matrix.manifest_ext }}
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.spdx.tar.zst
             kas/build/tmp/deploy/images/${{ matrix.machine }}/${{ matrix.image_name }}*${{ matrix.machine }}*.cve.json
+
+  # Only on request. Signed with public example keys: this job must not get
+  # the release signing key.
+  build-tiny-edge-raspberrypi:
+    name: Build tiny-edge-raspberrypi
+    needs: [approve]
+    if: ${{ inputs.project == 'tiny-edge-raspberrypi' }}
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - offsite_yocto
+    env:
+      IMAGES: kas/build/tmp/deploy/images/raspberrypi-armv8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: just build-project projects/tiny-edge-raspberrypi.yaml
+        working-directory: kas
+        env:
+          IMAGE_VERSION: 1.0.0
+
+      # The same system with another version, to update to
+      - name: Build a second version
+        run: |
+          mkdir -p "$RUNNER_TEMP/tiny-edge-1.0.0"
+          cp -L "../$IMAGES"/tiny-edge-image-rpi-raspberrypi-armv8.rootfs.{wic.bz2,wic.bmap,manifest} "$RUNNER_TEMP/tiny-edge-1.0.0/"
+          cp -L "../$IMAGES"/tiny-edge-bundle-rpi-raspberrypi-armv8.raucb "$RUNNER_TEMP/tiny-edge-1.0.0/"
+          just build-project projects/tiny-edge-raspberrypi.yaml
+          mkdir -p "$RUNNER_TEMP/tiny-edge-1.1.0"
+          cp -L "../$IMAGES"/tiny-edge-bundle-rpi-raspberrypi-armv8.raucb "$RUNNER_TEMP/tiny-edge-1.1.0/"
+          ls -lR "$RUNNER_TEMP"/tiny-edge-1.*
+        working-directory: kas
+        env:
+          IMAGE_VERSION: 1.1.0
+
+      # For tests in an emulator, which has no Raspberry Pi firmware
+      - name: Collect the boot files
+        run: cp -L "$IMAGES"/{u-boot.bin,bcm2710-rpi-3-b.dtb,boot.scr} "$RUNNER_TEMP/tiny-edge-1.0.0/"
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: tiny-edge-raspberrypi-armv8
+          if-no-files-found: error
+          path: ${{ runner.temp }}/tiny-edge-1.*
+
+      - name: Clean up
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP"/tiny-edge-1.0.0 "$RUNNER_TEMP"/tiny-edge-1.1.0
 
   report:
     name: Report result
